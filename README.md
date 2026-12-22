@@ -1,9 +1,9 @@
-# Dispenser Ammo
+# Conventional Dispenser Ammo
 
 A mod for the PC VR version of [RETUBED](https://github.com/TimBuckrue/RETUBED).
 Ammo terminals give you standard rounds instead of frangible ones, and they do it faster.
 
-[Support LionManOfGod on Ko-fi](https://ko-fi.com/lionmanofgod) · [Download](https://github.com/LionManOfGod/RETUBED-DispenserAmmo/releases/latest) · [More of my RETUBED mods](https://github.com/LionManOfGod?tab=repositories&q=RETUBED)
+[Support LionManOfGod on Ko-fi](https://ko-fi.com/lionmanofgod) · [Download](https://github.com/LionManOfGod/RETUBED-ConventionalDispenserAmmo/releases/latest) · [More of my RETUBED mods](https://github.com/LionManOfGod?tab=repositories&q=RETUBED)
 
 **Unofficial mod.** It does not include the game or its assets, and it does not use the internet.
 
@@ -18,7 +18,7 @@ Costs, capacity and compatibility stay the same. Calibers added by other mods ke
 ## Install
 
 1. In the RETUBED launcher, make sure BepInEx mods are turned on.
-2. Download the zip from [Releases](https://github.com/LionManOfGod/RETUBED-DispenserAmmo/releases/latest). Do not extract it.
+2. Download the zip from [Releases](https://github.com/LionManOfGod/RETUBED-ConventionalDispenserAmmo/releases/latest). Do not extract it.
 3. Close the game, add the zip through the launcher's mod list and press **Play**.
 
 To remove the mod, turn it off or delete it in the mod list.

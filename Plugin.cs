@@ -5,7 +5,7 @@ using Footlong;
 using Footlong.Content;
 using HarmonyLib;
 
-[BepInPlugin(Id, "Dispenser Ammo", "1.1.0")]
+[BepInPlugin(Id, "Conventional Dispenser Ammo", "1.1.1")]
 [HarmonyPatch]
 public sealed class DispenserAmmo : BaseUnityPlugin
 {
@@ -37,7 +37,7 @@ public sealed class DispenserAmmo : BaseUnityPlugin
     void Awake()
     {
         new Harmony(Id).PatchAll(typeof(DispenserAmmo).Assembly);
-        Logger.LogInfo("Dispenser Ammo ready");
+        Logger.LogInfo("Conventional Dispenser Ammo ready");
     }
 
     [HarmonyPatch]
