@@ -1,5 +1,9 @@
 # Changes
 
+## 1.1.2
+
+- The launcher can now update this mod from GitHub. Nothing else changed.
+
 ## 1.1.1
 
 - Renamed from Dispenser Ammo to Conventional Dispenser Ammo. Nothing else changed.

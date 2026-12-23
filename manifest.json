@@ -1,0 +1,8 @@
+{
+  "name": "Conventional_Dispenser_Ammo",
+  "version_number": "1.1.2",
+  "website_url": "https://github.com/LionManOfGod/RETUBED-ConventionalDispenserAmmo",
+  "description": "Ammo terminals dispense standard FMJ or basic buckshot instead of frangible rounds, and fill magazines three times faster.",
+  "dependencies": [],
+  "github": "LionManOfGod/RETUBED-ConventionalDispenserAmmo"
+}

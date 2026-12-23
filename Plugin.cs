@@ -5,7 +5,7 @@ using Footlong;
 using Footlong.Content;
 using HarmonyLib;
 
-[BepInPlugin(Id, "Conventional Dispenser Ammo", "1.1.1")]
+[BepInPlugin(Id, "Conventional Dispenser Ammo", "1.1.2")]
 [HarmonyPatch]
 public sealed class DispenserAmmo : BaseUnityPlugin
 {
