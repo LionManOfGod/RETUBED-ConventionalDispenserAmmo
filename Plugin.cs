@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
 using BepInEx;
+using BepInEx.Configuration;
 using Footlong;
 using Footlong.Content;
 using HarmonyLib;
+using TMPro;
+using ConfigPage = Footlong.VendOS.ConfiguR.ConfiguR;
 
-[BepInPlugin(Id, "Conventional Dispenser Ammo", "1.1.2")]
+[BepInPlugin(Id, "Conventional Dispenser Ammo", "1.2.0")]
 [HarmonyPatch]
 public sealed class DispenserAmmo : BaseUnityPlugin
 {
@@ -34,8 +37,41 @@ public sealed class DispenserAmmo : BaseUnityPlugin
         Root + "20GA_2_75_00Buck", Root + "410Bore_000Buck"
     };
 
+    // The small rounds, below .32.
+    static readonly HashSet<string> small = new HashSet<string>(StringComparer.Ordinal)
+    {
+        Root + "22Short_LRN", Root + "22LR_StandardVelocity40grLRN", Root + "22WMR_FMJ_40gr"
+    };
+
+    public enum Kind { Off, Standard, Everything }
+    static ConfigEntry<Kind> kind;
+    static TMP_Text label;
+    internal static bool On => kind.Value != Kind.Off;
+    static bool Gives(string id) => kind.Value == Kind.Everything ? choices.Contains(id) : kind.Value == Kind.Standard && small.Contains(id);
+
+    static void AddPage(ConfigPage page)
+    {
+        if (page.PortTabs.ContainsKey(Id)) return;
+        page.PortAddPage(Id, "Dispenser ammo");
+        var button = page.PortAddRow(Id, page.PortSettingButtonPrefab);
+        label = button.GetComponentInChildren<TMP_Text>(true);
+        button.onClick.AddListener(() => kind.Value = (Kind)(((int)kind.Value + 1) % 3));
+        Name();
+    }
+
+    static void Name()
+    {
+        if (label) label.text = "Conventional ammo: " + (kind.Value == Kind.Off ? "off" : kind.Value == Kind.Standard ? "standard (.22s)" : "everything");
+    }
+
+    void OnDestroy() => ConfigPage.PortPagesRequested -= AddPage;
+
     void Awake()
     {
+        kind = Config.Bind("General", "Conventional ammo", Kind.Everything,
+            "Off: the game's own frangible rounds and speed. Standard: conventional .22 Short, .22 LR and .22 WMR, frangible for everything larger. Everything: the plainest conventional round of every caliber. Standard and Everything also fill three times faster.");
+        kind.SettingChanged += (sender, change) => Name();
+        ConfigPage.PortPagesRequested += AddPage;
         new Harmony(Id).PatchAll(typeof(DispenserAmmo).Assembly);
         Logger.LogInfo("Conventional Dispenser Ammo ready");
     }
@@ -53,7 +89,7 @@ public sealed class DispenserAmmo : BaseUnityPlugin
         {
             foreach (var round in ItemDb.GetRoundTypeRounds(__0))
             {
-                if (!round || !round.Item || !choices.Contains(round.Item.RefId.RefId)) continue;
+                if (!round || !round.Item || !Gives(round.Item.RefId.RefId)) continue;
                 __1 = round;
                 __result = true;
                 return false;
@@ -63,15 +99,36 @@ public sealed class DispenserAmmo : BaseUnityPlugin
     }
 
     // Avoid a second random substitution after the selected ammo is displayed.
-    [HarmonyPrefix, HarmonyPatch(typeof(TippyTerminal), "SpawnRoundForSelectedLoadable")]
-    static void Loose(ref float ___chaffWeatherBadRoundChance, ref float ___chaffWeatherGoodRoundChance)
+    // The terminal gets its own chances back right after.
+    [HarmonyPatch]
+    static class Swaps
     {
-        ___chaffWeatherBadRoundChance = ___chaffWeatherGoodRoundChance = 0f;
-    }
+        static readonly AccessTools.FieldRef<TippyTerminal, float> good = AccessTools.FieldRefAccess<TippyTerminal, float>("chaffWeatherGoodRoundChance"),
+            bad = AccessTools.FieldRefAccess<TippyTerminal, float>("chaffWeatherBadRoundChance");
+        static readonly System.Reflection.FieldInfo selected = AccessTools.Field(typeof(TippyTerminal), "selectedLoadable");
 
-    [HarmonyPrefix, HarmonyPatch(typeof(TippyTerminal), "LoadRoundInSelectedLoadable")]
-    static void Fill(ref float ___chaffWeatherGoodRoundChance)
-    {
-        ___chaffWeatherGoodRoundChance = 0f;
+        static IEnumerable<System.Reflection.MethodBase> TargetMethods()
+        {
+            yield return AccessTools.Method(typeof(TippyTerminal), "SpawnRoundForSelectedLoadable");
+            yield return AccessTools.Method(typeof(TippyTerminal), "LoadRoundInSelectedLoadable");
+        }
+
+        static void Prefix(TippyTerminal __instance, out (float good, float bad)? __state)
+        {
+            __state = null;
+            if (!On) return;
+            var loadable = selected.GetValue(__instance);
+            var round = loadable == null ? null : Traverse.Create(loadable).Property("SelectedRoundItem").GetValue<ItemRoundDef>();
+            if (!round || !round.Item || !Gives(round.Item.RefId.RefId)) return;
+            __state = (good(__instance), bad(__instance));
+            good(__instance) = bad(__instance) = 0f;
+        }
+
+        static void Finalizer(TippyTerminal __instance, (float good, float bad)? __state)
+        {
+            if (!(__state is { } own)) return;
+            good(__instance) = own.good;
+            bad(__instance) = own.bad;
+        }
     }
 }

@@ -13,8 +13,16 @@ internal static class Refill
 {
     const float Rate = 3f;
 
-    [HarmonyPrefix, HarmonyPatch(typeof(TippyTerminal), "Awake")]
-    static void LooseRate(ref float ____roundSpawnRate) => ____roundSpawnRate *= Rate;
+    // Only for the length of the call, so switching the mod off gives the game's own speed.
+    [HarmonyPrefix, HarmonyPatch(typeof(TippyTerminal), "UpdateInteraction")]
+    static void LooseRate(ref float ____roundSpawnRate, out float __state)
+    {
+        __state = ____roundSpawnRate;
+        if (DispenserAmmo.On) ____roundSpawnRate *= Rate;
+    }
+
+    [HarmonyFinalizer, HarmonyPatch(typeof(TippyTerminal), "UpdateInteraction")]
+    static void OwnRate(ref float ____roundSpawnRate, float __state) => ____roundSpawnRate = __state;
 
     // Redirect only the two terminals' calls. The original TryLoad still handles
     // capacity and compatibility, and the terminal charges only on success.
@@ -52,6 +60,7 @@ internal static class Refill
 
     internal static bool Insert(ILoadable target, RoundData round, Transform pose, InteractionHand hand)
     {
+        if (!DispenserAmmo.On) return target.TryLoad(round, pose, hand);
         if (target is Magazine mag)
         {
             if (mag.RoundInsertAnimatorPlaying) return false;

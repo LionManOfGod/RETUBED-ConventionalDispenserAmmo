@@ -15,6 +15,16 @@ Ammo terminals give you standard rounds instead of frangible ones, and they do i
 
 Costs, capacity and compatibility stay the same. Calibers added by other mods keep the game's own choice.
 
+## Settings
+
+Open the game's options and go to **Dispenser ammo**. Press the button to change it. It works right away.
+
+- **Off** — The game's own frangible rounds and speed.
+- **Standard** — Conventional .22 Short, .22 LR and .22 WMR. Everything larger stays frangible.
+- **Everything** — The plainest conventional round of every caliber. This is the default.
+
+Standard and everything both fill three times faster.
+
 ## Install
 
 1. In the RETUBED launcher, make sure BepInEx mods are turned on.
